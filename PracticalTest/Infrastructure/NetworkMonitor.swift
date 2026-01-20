@@ -1,0 +1,29 @@
+//
+//  NetworkMonitor.swift
+//  PracticalTest
+//
+//  Created by RonakJani on 20/01/26.
+//
+
+
+import Foundation
+import Network
+import Combine
+
+final class NetworkMonitor: ObservableObject {
+    static let shared = NetworkMonitor()
+
+    private let monitor = NWPathMonitor()
+    private let queue = DispatchQueue(label: "NetworkMonitor")
+
+    @Published private(set) var isOnline: Bool = true
+
+    private init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.isOnline = (path.status == .satisfied)
+            }
+        }
+        monitor.start(queue: queue)
+    }
+}

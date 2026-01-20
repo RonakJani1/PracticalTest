@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>APP_ENV</key>
+	<string>$(APP_ENV)</string>
+	<key>FIREBASE_PLIST_NAME</key>
+	<string>$(FIREBASE_PLIST_NAME)</string>
+	<key>LLM_INTERVAL_SECONDS</key>
+	<string>$(LLM_INTERVAL_SECONDS)</string>
+	<key>LOG_LEVEL</key>
+	<string>$(LOG_LEVEL)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>SYNC_INTERVAL_SECONDS</key>
+	<string>$(SYNC_INTERVAL_SECONDS)</string>
+</dict>
+</plist>

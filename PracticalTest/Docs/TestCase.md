@@ -41,3 +41,15 @@
    - Expect: token doc exists under `users/{userId}/deviceTokens/{token}`.
 13. Batch upload triggers push (requires APNs + Cloud Function)
    - Expect: app receives notification; UI indicator updates.
+
+
+## Local LLM
+
+1. Launch app offline
+   - Expect: model loads successfully
+
+2. Generate text repeatedly
+   - Expect: different outputs per run
+
+3. Restart app
+   - Expect: model loads once, no crash

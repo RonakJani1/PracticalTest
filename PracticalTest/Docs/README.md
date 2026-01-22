@@ -28,15 +28,33 @@ Follow `Firebase_UPDATED.md` to:
 - enable Outgoing Connections (Client)
 When configured, the app uploads pending events every 5 minutes.
 
-## Ollama (optional LLM)
-1. Install Ollama for macOS.
-2. In Terminal (NOT inside an Ollama chat session):
-   - `ollama pull gemma3`
-   - `ollama serve`
-3. Keep `ollama serve` running.
-4. The app should show a new “Latest LLM Response” roughly every minute.
+## Local LLM Integration
 
-Tip: If your terminal shows `>>>`, you are inside `ollama run ...`. Type `/bye` to exit back to shell.
+## Local LLM (Offline) Support
+
+This project supports running a GGUF model fully **on-device** using **llama.cpp**.
+
+### What we did
+- Built **llama.cpp** as an **Apple XCFramework** (iOS device + iOS simulator + macOS slices).
+- Added the generated `llama.xcframework` to the **repository root** (or `/ThirdParty/llama/`) so the project builds without requiring contributors to compile C++ locally.
+- Added an Objective-C++ bridge (`LlamaBridge.mm/.h`) to call llama.cpp C API from Swift.
+- Added `LocalLlamaService.swift` which loads the GGUF model once and generates responses via the bridge.
+
+### Why XCFramework?
+We use an XCFramework because:
+- It bundles multiple architectures (arm64 / x86_64 / simulator) in a single artifact.
+- It avoids build failures due to CMake / toolchain setup differences on contributor machines.
+- It makes CI and onboarding much faster (clone → build → run).
+- It keeps Swift code clean by isolating C/C++ interop inside an Objective-C++ bridge.
+
+### Model
+The GGUF model is included in the app bundle under:
+`Resources/Models/*.gguf`
+
+Example:
+- `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf`
+
+Only the xcframework is linked to the app target.
 
 ## Docs
 - `Architecture_UPDATED.md` — decisions + threading model + data flow

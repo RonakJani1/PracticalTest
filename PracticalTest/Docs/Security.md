@@ -24,3 +24,11 @@ Optional LLM runs locally via Ollama.
 ### 5) LLM prompt leakage / model behavior
 - Risk: prompts may include sensitive data; output can be unexpected.
 - Mitigation: keep prompts numeric-only; allow disabling LLM; avoid logging sensitive prompts.
+
+
+## Local LLM Security
+
+- Model inference runs fully offline
+- No prompts or outputs leave the device
+- No API keys or network access required
+- Suitable for privacy-sensitive data

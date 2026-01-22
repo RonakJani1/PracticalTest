@@ -1,0 +1,20 @@
+# Xcode
+DerivedData/
+*.xcuserstate
+*.xcuserdata
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# macOS
+.DS_Store
+
+# Build
+build/
+
+# LLM models (IMPORTANT)
+*.gguf
+
+# Logs
+*.log
+
+# Swift Package Manager
+.swiftpm/

@@ -49,7 +49,9 @@ final class LLMProcessor {
                 let prompt = "Summarize this numeric stream briefly (1 sentence max): \(nums)"
 
                 // Call your Ollama service here (HTTP). If you don’t have it yet, return a placeholder.
-                let responseText = try await OllamaService.shared.generate(prompt: prompt)
+              //  let responseText = try await OllamaService.shared.generate(prompt: prompt)
+                let responseText = try await LocalLlamaService.shared.generate(prompt: prompt)
+
 
                 let response = LLMResponse(
                     id: UUID().uuidString,

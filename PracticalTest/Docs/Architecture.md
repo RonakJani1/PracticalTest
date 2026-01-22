@@ -32,6 +32,23 @@ This project implements the assignment using **Clean Architecture + MVVM**, an *
   - Each pipeline owns a cancellable `Task` (preferred) or a `Timer`.
 - UI updates always happen on `@MainActor`.
 
+## Local LLM Architecture
+
+This project integrates an on-device Large Language Model using `llama.cpp`.
+
+### Key points
+- No server calls are used for text generation
+- A `.gguf` model is bundled with the app
+- Inference runs fully offline
+
+### Flow
+Swift UI
+→ LocalLlamaService
+→ Objective-C++ Bridge (LlamaBridge.mm)
+→ llama.cpp (via xcframework)
+→ GGUF model
+
+
 ## Data flow (high level)
 
 ```

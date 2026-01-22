@@ -2,214 +2,282 @@
 
 A macOS SwiftUI demo app built for the **Founding iOS/macOS App Developer (AI)** assignment.
 
-It demonstrates:
-- ✅ Local auth (Sign Up / Login) backed by **SQLite**
+This project demonstrates:
+- ✅ Local authentication (Sign Up / Login) backed by **SQLite**
 - ✅ Continuous random number generation (live stream)
 - ✅ Local persistence of events with sync state (`pending` → `synced`)
 - ✅ Periodic batch sync to **Firebase Firestore**
-- ✅ LLM “status message” generated every **1 minute** using **Ollama** (local HTTP server)
+- ✅ LLM “status message” generated every **1 minute** using a **local on-device model**
+  - via `llama.cpp` compiled into an **XCFramework**
+  - no Ollama / no external server required
 - ✅ Basic security approach (salted password hashing) + session handling
-- ✅ Environment-based configuration (Staging/Prod style setup)
-- ✅ Documentation + test cases included in `/Docs`
+- ✅ Environment-based configuration (Dev / Staging / Prod style)
+- ✅ Complete documentation + test cases in `/Docs`
 
 ---
 
 ## Features Implemented (Assignment Checklist)
 
 ### 1) User Authentication (Local)
-- Create account + login using email/password.
-- User is stored locally in SQLite (`users` table).
-- Password is **not stored as plain text** (salt + hash).
-
-### 2) Random Number Stream (Local + UI)
-- Random numbers are generated continuously while user is logged in.
-- Each generated number is saved as an **event** in SQLite (`events` table).
-- Dashboard shows:
-  - **Live Stream** (latest 60)
-  - Last generated value
-  - Pending count + last sync info
-
-### 3) Sync to Firestore (Remote)
-- Sync pipeline runs on an interval (default **300s / 5 min**) + one immediate sync on start.
-- Only **pending** events are uploaded.
-- After successful upload, those events are marked **synced** locally.
-
-Firestore path used:
-`users/{userId}/batches/{batchId}`
-
-Each batch stores:
-- `batchId`, `userId`, `count`, `createdAt`
-- `events: [{ id, value, timestamp }]`
-
-### 4) LLM Integration (Local LLM via Ollama)
-- Every **60 seconds**, app reads the latest 60 events from SQLite
-- Sends them to Ollama `/api/generate`
-- Saves the response in SQLite (`llm_responses` table)
-- Dashboard displays **Latest LLM Response (1/min)**
-
-> Note: LLM runs locally (offline) using Ollama. No paid API keys required.
-
-### 5) Push Notifications (Optional)
-- UI has “Enable Push”.
-- For this assignment, push is optional (can be skipped if not required).
-- Firebase Messaging logs may appear even if not fully configured for push.
+- Create account + login using email/password
+- User stored locally in SQLite (`users` table)
+- Password is **not stored as plain text** (salt + hash)
 
 ---
 
-## Environment Setup
+### 2) Random Number Stream (Local + UI)
+- Random numbers are generated continuously while user is logged in
+- Each generated number is saved as an **event** in SQLite (`events` table)
+- Dashboard shows:
+  - **Live Stream** (latest 60 events)
+  - Last generated value
+  - Pending count + last sync info
 
-The app supports environment-based config via `AppConfig` (example: **staging**, **prod**).
+---
 
-You can run:
-- `PracticalTest` (default)
-- `PracticalTest-Staging` (staging behavior)
+### 3) Sync to Firestore (Remote)
+- Sync pipeline runs on an interval (default **300s / 5 min**)  
+  + one immediate sync on app start
+- Only **pending** events are uploaded
+- After successful upload, those events are marked **synced** locally
 
-Environment is visible on Dashboard:
-- `Env: staging` / `Env: prod`
+**Firestore structure**
+users/{userId}/batches/{batchId}
 
-Typical things controlled by environment:
-- Firebase project / configuration
-- Feature toggles (push optional)
-- Logging behavior
+
+Each batch contains:
+- `batchId`
+- `userId`
+- `count`
+- `createdAt`
+- `events: [{ id, value, timestamp }]`
+
+---
+
+### 4) LLM Integration (Local Model via XCFramework)
+- Every **60 seconds**, app reads the latest 60 events from SQLite
+- Generates a short “status message” using a local **GGUF** model
+- Inference is done via `llama.xcframework` (compiled from `llama.cpp`)
+- Response is stored in SQLite (`llm_responses` table)
+- Dashboard displays **Latest LLM Response (1/min)**
+
+✅ Fully local & offline after model download  
+❌ No Ollama, no HTTP server, no paid APIs
+
+---
+
+### 5) Push Notifications (Optional)
+- UI contains “Enable Push”
+- Push is **optional** for this assignment
+- Firebase logs may appear even if push is not fully configured
 
 ---
 
 ## Project Structure (High Level)
 
-- `App/` — App entry, Root flow, AppDelegate
-- `UI/` — Login + Dashboard UI
-- `Domain/` — Models (User, RandomEvent, LLMResponse, etc.)
-- `Data/Local/` — SQLiteStore, Repositories, Schema/Migrations
-- `Data/Remote/` — Firebase services / sync layer
-- `Infrastructure/` — Logging, hashing, network monitor, session store, timers
-- `CloudFunctions/` — (Optional/placeholder for future server-side logic)
-- `Docs/` — Assignment writeups + test plan
+PracticalTest/
+│
+├── App/ # App entry, root flow, AppDelegate
+├── UI/ # Login + Dashboard UI
+├── Domain/ # Models (User, RandomEvent, LLMResponse)
+├── Data/
+│ ├── Local/ # SQLite store, repositories, schema
+│ └── Remote/ # Firebase sync layer
+├── Infrastructure/ # Hashing, logging, session, timers
+├── Resources/
+│ └── Models/ # Local GGUF model (NOT committed)
+├── ThirdParty/
+│ ├── llama.xcframework # Prebuilt native LLM runtime
+│ └── llama.cpp # Reference source (optional)
+├── Docs/ # Assignment documentation
+└── PracticalTest.xcodeproj
+
 
 ---
 
 ## Docs Included (Assignment)
-All related docs are inside `/Docs`:
 
-- `Docs/Architecture.md` — system design, modules, data flow
-- `Docs/SQLite.md` — schema, DB path, migrations, queries
-- `Docs/Firebase.md` — Firestore structure + setup
-- `Docs/Security.md` — password hashing approach + storage
-- `Docs/TestCase.md` — test plan + scenarios
+All documentation required for the assignment lives inside `/Docs`:
 
----
-
-## How To Run
-
-### 1) Open & Run
-1. Open `PracticalTest.xcodeproj`
-2. Select scheme: `PracticalTest` or `PracticalTest-Staging`
-3. Run on **My Mac**
+- `Docs/Architecture.md` — system design & data flow
+- `Docs/SQLite.md` — schema, migrations, queries
+- `Docs/Firebase.md` — Firestore setup & structure
+- `Docs/Security.md` — password hashing & session handling
+- `Docs/TestCase.md` — test plan & scenarios
 
 ---
 
-## Local Database (SQLite)
+## Requirements
 
-SQLite file is created inside the macOS sandbox:
+- macOS (Apple Silicon recommended)
+- Xcode 15+
+- Firebase project (only if you want to test sync)
 
-`~/Library/Containers/<bundle-id>/Data/Library/Application Support/<AppFolder>/<db>.sqlite`
-
-Example from logs:
-`.../Application Support/FoundingApp/founding_app.sqlite`
-
-If you want it to match the app name, update in `SQLiteStore` init:
-- `filename: "practical_test.sqlite"`
-- `appFolder: "PracticalTest"`
+> ⚠️ The LLM model file is **NOT included** in GitHub  
+> because GitHub rejects files larger than 100MB.
 
 ---
 
-## Firebase Firestore Setup
+## How To Download & Run
 
-### Steps
-1. Firebase Console → Create project
-2. Add **Apple app (iOS/macOS)** using your bundle identifier
-3. Download `GoogleService-Info.plist`
-4. Add it to Xcode project (Target membership: `PracticalTest`)
-5. Firebase Console → Firestore → Create DB
+### 1️ Clone the Repository
+```bash
+git clone <your-repo-url>
+cd PracticalTest
 
-### Rules (Dev/Test)
-For assignment testing, you can keep dev-friendly rules temporarily.
-(Production rules are documented in `Docs/Firebase.md`)
+2️⃣ Open in Xcode
 
----
+Open:
 
-## Ollama Setup (Apple Silicon) — LLM
-
-### Install + Run
-1. Install Ollama
-2. Start server:
-   ```bash
-   ollama serve
-Pull a model (recommended lightweight):
-
-ollama pull phi3
-
-Verify models:
-
-curl http://127.0.0.1:11434/api/tags
+PracticalTest.xcodeproj
 
 
-Test generation:
+Select scheme:
 
-curl http://127.0.0.1:11434/api/generate -d '{
-  "model":"phi3",
-  "prompt":"Say hello in 1 line",
-  "stream":false
-}'
+PracticalTest
 
-Notes :
+or PracticalTest-Staging
 
-If you see: model 'phi3' not found → run ollama pull phi3
+Run on:
 
-LLM response should contain the JSON key response when stream:false
+My Mac
+🧠 Local LLM Model Setup (Required)
+Why the model is not in Git
 
-What To Test (Quick Checklist)
-Login / Signup
+GGUF model files are 300–500MB.
+GitHub rejects files larger than 100MB.
 
-Create account → should land on Dashboard
+This is intentional and documented.
 
-Logout → should return to Login screen
+Step 1 — Download a GGUF Model
 
-Login again → should restore session + pipelines
+Example tested model:
+
+Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+
+
+(Any llama.cpp–compatible GGUF model works.)
+
+Step 2 — Place the Model
+
+Copy the model to:
+
+PracticalTest/Resources/Models/
+
+
+Example:
+
+PracticalTest/Resources/Models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+
+Step 3 — Verify Filename in Code
+
+Ensure the filename matches what LocalLlamaService loads.
+
+Once present:
+
+LLM response updates every 1 minute
+
+App works offline
+
+🔍 How to Verify XCFramework Usage
+
+Search for LlamaBridge
+
+Look for:
+
+llama_model_load_from_file
+
+
+There should be no network calls like:
+
+http://127.0.0.1:11434
+
+
+Disable internet → LLM still works ✅
+
+☁️ Firebase Setup (Optional)
+
+Create Firebase project
+
+Add Apple app (bundle ID)
+
+Download GoogleService-Info.plist
+
+Add to Xcode target
+
+Enable Firestore
+
+Dev rules are acceptable for this assignment.
+Production rules are documented in Docs/Firebase.md.
+
+🗄️ SQLite Location (macOS)
+~/Library/Containers/<bundle-id>/Data/Library/Application Support/<AppFolder>/<db>.sqlite
+
+
+DB name configurable in SQLiteStore.
+
+🧪 What to Test Quickly
+Authentication
+
+Signup → Dashboard
+
+Logout → Login
+
+Login again → session restored
 
 Random Stream
 
-Live Stream list should grow (latest 60)
+Live updates
 
-Each new item initially shows ⏳ (pending)
+⏳ → ✅ after sync
 
-Firestore Sync
+Firestore
 
-After sync interval or initial sync:
+Batches appear under user document
 
-pending events become ✅ (synced)
+LLM
 
-Firestore shows a new batch under users/{userId}/batches/{batchId}
+New response every minute
 
-LLM (Ollama)
+Stored in SQLite
 
-After 1 minute:
+If responses repeat:
 
-“Latest LLM Response (1/min)” should show a sentence
+Ensure prompt input changes
 
-Also stored in SQLite table llm_responses
+Clear llama context between runs
 
-Common Notes / Debugging
+🧩 Third-Party Notes
+Why llama.xcframework is committed
 
-macOS sandbox network logs (networkd / dnssd) can appear and are usually safe to ignore.
+Reviewer does not need to build C++ locally
 
-If LLM shows —, confirm:
+Ensures reproducible, on-device inference
 
-ollama serve is running
+Why llama.cpp exists
 
-correct model name exists in ollama list / /api/tags
+Reference for framework build
 
-If ✅ appears only after re-login:
+Not required to run the app
 
-check SyncManager.start() is called after login
+🗂️ Git Notes
+.gitignore (Important)
+# Xcode
+.DS_Store
+xcuserdata/
+DerivedData/
 
-ensure eventRepo.markSynced(ids:) updates the DB properly
+# Build
+build/
+*.log
+
+# LLM models (DO NOT COMMIT)
+*.gguf
+*.bin
+*.safetensors
+
+# llama.cpp local models
+ThirdParty/llama.cpp/models/
+
+# Optional: ignore dSYMs
+**/*.dSYM/

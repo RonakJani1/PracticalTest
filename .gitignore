@@ -1,21 +1,25 @@
 # Xcode
-DerivedData/
-*.xcuserstate
-*.xcuserdata
-*.xcodeproj/project.xcworkspace/xcuserdata/
-
-# macOS
 .DS_Store
+xcuserdata/
+DerivedData/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcworkspace
 
-# Build
+# Build / logs
 build/
-
-# LLM models (IMPORTANT)
-**/*.gguf
-PracticalTest/Resources/Models/*.gguf
-
-# Logs
 *.log
 
-# Swift Package Manager
-.swiftpm/
+# LLM / models (DO NOT COMMIT)
+*.gguf
+*.bin
+*.safetensors
+
+# llama.cpp local model folders (if you copied them)
+ThirdParty/llama.cpp/models/
+ThirdParty/llama.cpp/.cache/
+
+# Optional: if you don't want to commit dSYMs inside xcframework
+**/*.dSYM/

@@ -11,7 +11,8 @@ DerivedData/
 build/
 
 # LLM models (IMPORTANT)
-*.gguf
+**/*.gguf
+PracticalTest/Resources/Models/*.gguf
 
 # Logs
 *.log

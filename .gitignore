@@ -1,25 +1,26 @@
-# Xcode
+# macOS / Xcode
 .DS_Store
 xcuserdata/
 DerivedData/
+*.xcuserstate
+*.xcworkspace
 *.pbxuser
 *.mode1v3
 *.mode2v3
 *.perspectivev3
-*.xcworkspace
 
 # Build / logs
 build/
 *.log
 
-# LLM / models (DO NOT COMMIT)
+# LLM models (DO NOT COMMIT)
 *.gguf
 *.bin
 *.safetensors
 
-# llama.cpp local model folders (if you copied them)
+# llama.cpp local model folders (if present)
 ThirdParty/llama.cpp/models/
 ThirdParty/llama.cpp/.cache/
 
-# Optional: if you don't want to commit dSYMs inside xcframework
+# dSYMs (don't commit)
 **/*.dSYM/
